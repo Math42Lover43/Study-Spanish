@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>
+			Wikimedia UCoC quiz
+		</title>
+		<meta charset="utf-8">
+		<style>
+			body, button {
+				font-family: 'Verdana';
+			}
+			button {
+				background-color: black;
+				color: white;
+				border: 0px;
+				border-radius: 5pt;
+				padding: 5pt;
+			}
+		</style>
+	</head>
+	<body>
+		<h1 style="text-align: center;">
+			Wikimedia UCoC quiz
+		</h1>
+		<div id="quiz">
+			
+		</div>
+		<hr/>
+		<div style="text-align: center;">
+			<button onclick="check();">
+				Check answers
+			</button>
+		</div>
+		<script>
+			function check() {
+				var corr = 0;
+				for(let insp = 0; insp < corrs.length; insp++) {
+					corr += corrs[insp] == answers[insp];
+					console.log(corrs[insp], answers[insp])
+				}
+				document.body.innerHTML = `
+					<h1>
+						You are <span style="color: hsl(${120 * corr / corrs.length}, 100%, 40%);">${Math.round(100 * corr / corrs.length)}%</span> ready
+					</h1>
+				`;
+			}
+		</script>
+		<script id="gen">
+			var corrs = [];
+			var answers = [];
+			var quest = 0;
+			function question(q, a) {
+				var choice;
+				var then;
+				var colors = [];
+				var col;
+				answers.push("");
+				document.getElementById("quiz").innerHTML += `
+					<p>
+						${q}
+					</p>
+				`;
+				corrs.push(a[0]);
+				then = a.length;
+				for(let i = 0; i < then; i++) {
+					colors.push(120 / (then - 1) * i);
+				}
+				for(let i = 0; i < then; i++) {
+					choice = Math.floor(Math.random() * a.length);
+					col = Math.floor(Math.random() * colors.length);
+					document.getElementById("quiz").innerHTML += `
+						<button style="background-color: hsl(${colors[col]}, 100%, 25%); width: ${90 / then}%" id="quest${quest}choice${i}" onclick="answers[${quest}] = \`${a[choice]}\`; for(let i = 0; i < ${then}; i++) { document.getElementById('quest${quest}choice' + i).innerHTML = document.getElementById('quest${quest}choice' + i).innerHTML.replaceAll(/<\\\/?b>/g, ''); } document.getElementById('quest${quest}choice${i}').innerHTML = '<b>' + document.getElementById('quest${quest}choice${i}').innerHTML + '</b>';">
+							${a[choice]}
+						</button>
+					`;
+					a = a.slice(0, choice).concat(a.slice(choice + 1));
+					colors = colors.slice(0, col).concat(colors.slice(col + 1));
+				}
+				quest++;
+			}
+			question("little (when close to its noun)", ["-a", "-o", "-lit(a/o)", "lito (noun)"]);
+      question("I am", ["soy", "dicen", "mi nombre es", "nombre"]);
+      question("Speak", ["soy", "dicen", "mi nombre es", "nombre"]);
+      question("Name", ["soy", "dicen", "mi nombre es", "nombre"]);
+</html>
